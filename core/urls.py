@@ -11,7 +11,8 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include(urlpatterns_yasg)),
     path("ckeditor5/", include('django_ckeditor_5.urls')),
-]
+
+    path("api/v1/users/", include("apps.testapp.urls")),]
 
 
 if settings.DEBUG:

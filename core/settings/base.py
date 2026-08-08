@@ -3,6 +3,7 @@ from pathlib import Path
 from django.utils.translation import gettext_lazy as _
 from dotenv import load_dotenv
 from core.settings.jazzmin import JAZZMIN_SETTINGS
+from datetime import timedelta
 
 load_dotenv()
 
@@ -22,32 +23,34 @@ THEME_APPS = [
 ]
 
 MY_APPS = [
-    'apps.testapp',
-]
+        'apps.testapp',
+    ]
 
 DJANGO_APPS = [
-    'django.contrib.admin',
-    'django.contrib.auth',
-    'django.contrib.contenttypes',
-    'django.contrib.sessions',
-    'django.contrib.messages',
-    'django.contrib.staticfiles',
-]
+        'django.contrib.admin',
+        'django.contrib.auth',
+        'django.contrib.contenttypes',
+        'django.contrib.sessions',
+        'django.contrib.messages',
+        'django.contrib.staticfiles',
+    ]
 
 LIBRARY_APPS = [
-    'rest_framework',
-    'drf_yasg',
-    'django_ckeditor_5',
-    'modeltranslation',
-    "corsheaders",
-]
+        'rest_framework',
+        'drf_yasg',
+        'django_ckeditor_5',
+        'modeltranslation',
+        "corsheaders",
+        'rest_framework_simplejwt.token_blacklist',
+        'rest_framework_simplejwt',
+    ]
 
 INSTALLED_APPS = [
-    *THEME_APPS,
-    *DJANGO_APPS,
-    *LIBRARY_APPS,
-    *MY_APPS,
-]
+        *THEME_APPS,
+        *DJANGO_APPS,
+        *LIBRARY_APPS,
+        *MY_APPS,
+    ]
 
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
@@ -179,4 +182,24 @@ CKEDITOR_5_CONFIGS = {
     'minimal': {
         'toolbar': ['bold', 'italic', 'link'],
     },
+}
+
+AUTH_USER_MODEL = 'testapp.CustomUser'
+
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    )
+}
+
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=15),  # 15 минут (по заданию)
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=7),     # 7 дней (по заданию)
+    
+    'ROTATE_REFRESH_TOKENS': True,
+    'BLACKLIST_AFTER_ROTATION': True,
+
+    'AUTH_HEADER_TYPES': ('Bearer',),
+    'TOKEN_OBTAIN_SERIALIZER': 'testapp.serializers.CustomTokenObtainPairSerializer',
 }
