@@ -52,11 +52,22 @@ class LogoutSerializer(serializers.Serializer):
 
     def validate(self, attrs):
         self.token = attrs['refresh']
+        request = self.context.get('request')
+
+        try:
+            self.token_obj = RefreshToken(self.token)
+        except TokenError:
+            raise serializers.ValidationError({"refresh": "Токен недействителен или уже находится в блэклисте."})
+
+        if request and request.user.is_authenticated:
+            token_user_id = str(self.token_obj.payload.get('user_id'))
+            request_user_id = str(request.user.id)
+            if token_user_id != request_user_id:
+                raise serializers.ValidationError({
+                    "refresh": "Токен не принадлежит текущему пользователю."
+                })
+
         return attrs
 
     def save(self, **kwargs):
-        try:
-            token = RefreshToken(self.token)
-            token.blacklist()
-        except TokenError:
-            raise serializers.ValidationError({"refresh": "Токен недействителен или уже находится в блэклисте."})
+        self.token_obj.blacklist()

@@ -29,7 +29,7 @@ class RegisterView(APIView):
 
             return Response({
                 "message": "Пользователь успешно зарегистрирован",
-                "user": serializer.data,
+                "user": UserSerializer(user).data,
                 "tokens": {
                     "refresh": str(refresh),
                     "access": str(refresh.access_token),
@@ -46,10 +46,10 @@ class CustomTokenObtainPairView(TokenObtainPairView):
 
 # Выход (инвалидация) — Валидация через сериализатор
 class LogoutView(APIView):
-    permission_classes = [AllowAny]  
+    permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        serializer = LogoutSerializer(data=request.data)
+        serializer = LogoutSerializer(data=request.data, context={'request': request})
         if serializer.is_valid():
             serializer.save()
             return Response(
